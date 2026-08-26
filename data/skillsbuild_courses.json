@@ -1,0 +1,178 @@
+[
+  {
+    "title": "Getting Started with Python",
+    "url": "https://skillsbuild.org/college-students/course-catalog/python",
+    "skills": ["python", "programming basics", "data types", "functions"],
+    "description": "Foundational Python syntax, control flow, functions, and basic data structures.",
+    "difficulty": "Beginner",
+    "duration": "4-6 hours"
+  },
+  {
+    "title": "Introduction to Artificial Intelligence",
+    "url": "https://skillsbuild.org/college-students/course-catalog/artificial-intelligence",
+    "skills": ["ai", "machine learning basics", "neural networks", "supervised learning"],
+    "description": "Core AI concepts, supervised vs unsupervised learning, and an intro to neural networks.",
+    "difficulty": "Beginner",
+    "duration": "6-8 hours"
+  },
+  {
+    "title": "Data Analysis with Python",
+    "url": "https://skillsbuild.org/college-students/course-catalog/data-analysis",
+    "skills": ["pandas", "numpy", "data analysis", "data visualization", "eda"],
+    "description": "Cleaning, transforming, and visualizing tabular data using pandas and numpy.",
+    "difficulty": "Intermediate",
+    "duration": "8-10 hours"
+  },
+  {
+    "title": "Introduction to Cybersecurity",
+    "url": "https://skillsbuild.org/college-students/course-catalog/cybersecurity",
+    "skills": ["cybersecurity", "network security", "risk assessment", "threat modeling"],
+    "description": "Threat models, network security fundamentals, and security best practices.",
+    "difficulty": "Beginner",
+    "duration": "5-7 hours"
+  },
+  {
+    "title": "Cloud Computing Fundamentals",
+    "url": "https://skillsbuild.org/college-students/course-catalog/cloud",
+    "skills": ["cloud", "aws", "deployment", "containers", "iaas", "paas"],
+    "description": "Core cloud concepts, IaaS/PaaS/SaaS, and deploying containerized applications.",
+    "difficulty": "Beginner",
+    "duration": "6-8 hours"
+  },
+  {
+    "title": "Enterprise Design Thinking",
+    "url": "https://skillsbuild.org/college-students/course-catalog/design-thinking",
+    "skills": ["product thinking", "collaboration", "ux research", "user-centered design"],
+    "description": "User-centered design process for shaping product and feature decisions.",
+    "difficulty": "Beginner",
+    "duration": "4-5 hours"
+  },
+  {
+    "title": "Generative AI: Prompt Engineering Basics",
+    "url": "https://skillsbuild.org/college-students/course-catalog/prompt-engineering",
+    "skills": ["genai", "prompt engineering", "llm", "chatgpt"],
+    "description": "Writing effective prompts and understanding how large language models respond to them.",
+    "difficulty": "Beginner",
+    "duration": "3-4 hours"
+  },
+  {
+    "title": "Version Control with Git",
+    "url": "https://skillsbuild.org/college-students/course-catalog/git",
+    "skills": ["git", "github", "collaboration", "version control", "pull requests"],
+    "description": "Branching, merging, pull requests, and collaborative workflows with Git and GitHub.",
+    "difficulty": "Beginner",
+    "duration": "3-5 hours"
+  },
+  {
+    "title": "SQL and Relational Databases",
+    "url": "https://skillsbuild.org/college-students/course-catalog/sql",
+    "skills": ["sql", "databases", "data modeling", "joins", "normalization"],
+    "description": "Writing queries, joins, and designing normalized relational schemas.",
+    "difficulty": "Beginner",
+    "duration": "5-7 hours"
+  },
+  {
+    "title": "Agile Foundations",
+    "url": "https://skillsbuild.org/college-students/course-catalog/agile",
+    "skills": ["agile", "scrum", "project management", "sprint planning"],
+    "description": "Agile ceremonies, sprint planning, and working effectively in cross-functional teams.",
+    "difficulty": "Beginner",
+    "duration": "3-4 hours"
+  },
+  {
+    "title": "Explainable AI",
+    "url": "https://skillsbuild.org/college-students/course-catalog/explainable-ai",
+    "skills": ["responsible ai", "model interpretability", "ai ethics", "fairness"],
+    "description": "Techniques for interpreting model decisions and building trustworthy AI systems.",
+    "difficulty": "Intermediate",
+    "duration": "5-6 hours"
+  },
+  {
+    "title": "Full-Stack Web Development Basics",
+    "url": "https://skillsbuild.org/college-students/course-catalog/web-dev",
+    "skills": ["javascript", "html", "css", "rest apis", "frontend", "backend"],
+    "description": "Building and connecting a frontend UI to a backend REST API.",
+    "difficulty": "Intermediate",
+    "duration": "10-12 hours"
+  },
+  {
+    "title": "Machine Learning with Python",
+    "url": "https://skillsbuild.org/college-students/course-catalog/machine-learning",
+    "skills": ["scikit-learn", "supervised learning", "model evaluation", "feature engineering"],
+    "description": "Train, evaluate, and improve classical ML models using scikit-learn.",
+    "difficulty": "Intermediate",
+    "duration": "8-12 hours"
+  },
+  {
+    "title": "Deep Learning Fundamentals",
+    "url": "https://skillsbuild.org/college-students/course-catalog/deep-learning",
+    "skills": ["neural networks", "pytorch", "tensorflow", "cnn", "backpropagation"],
+    "description": "Build and train neural networks for vision and tabular tasks.",
+    "difficulty": "Intermediate",
+    "duration": "10-14 hours"
+  },
+  {
+    "title": "MLOps and Model Deployment",
+    "url": "https://skillsbuild.org/college-students/course-catalog/mlops",
+    "skills": ["mlops", "model deployment", "docker", "ci/cd", "monitoring"],
+    "description": "Package, deploy, and monitor ML models in production environments.",
+    "difficulty": "Advanced",
+    "duration": "8-10 hours"
+  },
+  {
+    "title": "Natural Language Processing Basics",
+    "url": "https://skillsbuild.org/college-students/course-catalog/nlp",
+    "skills": ["nlp", "text classification", "transformers", "tokenization", "embeddings"],
+    "description": "Process and model text data with classical and transformer-based approaches.",
+    "difficulty": "Intermediate",
+    "duration": "7-9 hours"
+  },
+  {
+    "title": "Data Engineering Essentials",
+    "url": "https://skillsbuild.org/college-students/course-catalog/data-engineering",
+    "skills": ["etl", "data pipelines", "spark", "airflow", "data quality"],
+    "description": "Design reliable data pipelines and warehouses for analytics and ML.",
+    "difficulty": "Intermediate",
+    "duration": "8-10 hours"
+  },
+  {
+    "title": "Containers and Kubernetes Basics",
+    "url": "https://skillsbuild.org/college-students/course-catalog/containers-k8s",
+    "skills": ["docker", "kubernetes", "containers", "orchestration", "microservices"],
+    "description": "Containerize applications and orchestrate them with Kubernetes.",
+    "difficulty": "Intermediate",
+    "duration": "6-8 hours"
+  },
+  {
+    "title": "System Design Fundamentals",
+    "url": "https://skillsbuild.org/college-students/course-catalog/system-design",
+    "skills": ["system design", "scalability", "caching", "load balancing", "apis"],
+    "description": "Design scalable, reliable systems and communicate trade-offs clearly.",
+    "difficulty": "Intermediate",
+    "duration": "6-8 hours"
+  },
+  {
+    "title": "Software Testing and Quality",
+    "url": "https://skillsbuild.org/college-students/course-catalog/testing",
+    "skills": ["unit testing", "integration testing", "pytest", "tdd", "qa"],
+    "description": "Write effective tests and adopt quality practices that catch bugs early.",
+    "difficulty": "Beginner",
+    "duration": "4-6 hours"
+  },
+  {
+    "title": "Responsible AI and Ethics",
+    "url": "https://skillsbuild.org/college-students/course-catalog/responsible-ai",
+    "skills": ["ai ethics", "bias", "fairness", "privacy", "governance"],
+    "description": "Identify bias, fairness, and privacy risks in AI systems and mitigate them.",
+    "difficulty": "Beginner",
+    "duration": "4-5 hours"
+  },
+  {
+    "title": "Linux and Command Line Essentials",
+    "url": "https://skillsbuild.org/college-students/course-catalog/linux",
+    "skills": ["linux", "bash", "shell scripting", "filesystem", "permissions"],
+    "description": "Navigate Linux, write shell scripts, and manage processes and permissions.",
+    "difficulty": "Beginner",
+    "duration": "4-6 hours"
+  }
+]
