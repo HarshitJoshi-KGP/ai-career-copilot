@@ -1,6 +1,7 @@
 # AI Career Copilot
 
 [![tests](https://github.com/HarshitJoshi-KGP/ai-career-copilot/actions/workflows/tests.yml/badge.svg)](https://github.com/HarshitJoshi-KGP/ai-career-copilot/actions/workflows/tests.yml)
+[![Live demo](https://img.shields.io/badge/demo-Streamlit-ff4b4b.svg)](https://appapppy-ytwkh8vvgcxvnm3wfy48ma.streamlit.app/)
 
 Upload a resume and name a target role. The app finds the skill gaps, recommends IBM SkillsBuild courses
 to close them, and runs a scored mock interview. Built for the SkillUp × IBM SkillsBuild hackathon.
