@@ -1,15 +1,62 @@
+"""Streamlit UI.
+
+By default the API runs inside this process, so one command is enough and the app can be
+hosted on Streamlit Community Cloud. Set API_BASE to use a separate API server.
+"""
 import os
+import sys
+from pathlib import Path
 
 import requests
 import streamlit as st
 
-API_BASE = os.getenv("API_BASE", "http://localhost:8000")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)  # the course catalogue is read from ./data
+API_BASE = os.getenv("API_BASE")
 
 st.set_page_config(
     page_title="AI Career Copilot",
     page_icon="🎯",
     layout="wide",
 )
+
+
+
+@st.cache_resource(show_spinner="Starting...")
+def embedded_api():
+    """The FastAPI app in this process."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def post(path: str, timeout: int = 60, **kwargs):
+    """POST to the API. Failures always raise requests.RequestException."""
+    if API_BASE:
+        response = requests.post(API_BASE.rstrip("/") + path, timeout=timeout, **kwargs)
+    else:
+        response = embedded_api().post(path, **kwargs)
+    if response.status_code >= 400:
+        try:
+            detail = response.json().get("detail", response.text)
+        except ValueError:
+            detail = response.text
+        raise requests.RequestException(detail)
+    return response
+
+
+if not API_BASE:
+    if st.secrets.load_if_toml_exists():  # otherwise .env or the environment is used
+        for name in ("GROQ_API_KEY", "GITHUB_TOKEN", "LLM_MODEL"):
+            if name in st.secrets:
+                os.environ.setdefault(name, str(st.secrets[name]))
+    from app.config import get_settings
+
+    if not get_settings().groq_api_key:
+        st.warning("GROQ_API_KEY is not set, so the analysis cannot run. Add it to .env or to the app's secrets.")
 
 st.title("🎯 AI Career Copilot")
 st.caption(
@@ -51,8 +98,8 @@ if submitted:
     else:
         with st.spinner("Analyzing resume + GitHub profile and matching courses…"):
             try:
-                resp = requests.post(
-                    f"{API_BASE}/analyze-resume",
+                resp = post(
+                    "/analyze-resume",
                     data={
                         "target_role": target_role.strip(),
                         "github_username": github_username.strip(),
@@ -67,12 +114,10 @@ if submitted:
                     timeout=120,
                 )
             except requests.RequestException as exc:
-                st.error(f"Could not reach backend at {API_BASE}: {exc}")
+                st.error(f"Analysis failed: {exc}")
                 st.stop()
 
-        if resp.status_code != 200:
-            st.error(f"Analysis failed ({resp.status_code}): {resp.text}")
-        else:
+        if resp:
             data = resp.json()
             st.session_state.session_id = data["session_id"]
             st.session_state.skill_profile = data["skill_profile"]
@@ -191,11 +236,10 @@ if st.session_state.session_id and st.session_state.skill_profile:
     elif not st.session_state.interview_started:
         if st.button("Start mock interview", type="primary"):
             try:
-                r = requests.post(
-                    f"{API_BASE}/interview/{st.session_state.session_id}/next-question",
+                r = post(
+                    f"/interview/{st.session_state.session_id}/next-question",
                     timeout=60,
                 )
-                r.raise_for_status()
                 st.session_state.current_question = r.json()["question"]
                 st.session_state.interview_started = True
                 st.rerun()
@@ -219,12 +263,11 @@ if st.session_state.session_id and st.session_state.skill_profile:
                 st.warning("Please write an answer first.")
             else:
                 try:
-                    r = requests.post(
-                        f"{API_BASE}/interview/{st.session_state.session_id}/answer",
+                    r = post(
+                        f"/interview/{st.session_state.session_id}/answer",
                         data={"answer": answer.strip()},
                         timeout=60,
                     )
-                    r.raise_for_status()
                     feedback = r.json()["feedback"]
                     st.session_state.last_feedback = feedback
                     st.session_state.feedback_history.append(feedback)
@@ -248,11 +291,10 @@ if st.session_state.session_id and st.session_state.skill_profile:
 
         if next_q:
             try:
-                r2 = requests.post(
-                    f"{API_BASE}/interview/{st.session_state.session_id}/next-question",
+                r2 = post(
+                    f"/interview/{st.session_state.session_id}/next-question",
                     timeout=60,
                 )
-                r2.raise_for_status()
                 st.session_state.current_question = r2.json()["question"]
                 st.session_state.last_feedback = None
                 st.rerun()
@@ -264,15 +306,14 @@ if st.session_state.session_id and st.session_state.skill_profile:
                 st.warning("Answer at least one question before summarizing.")
             else:
                 try:
-                    r3 = requests.post(
-                        f"{API_BASE}/interview/{st.session_state.session_id}/summary",
+                    r3 = post(
+                        f"/interview/{st.session_state.session_id}/summary",
                         timeout=60,
                     )
-                    r3.raise_for_status()
                     st.session_state.interview_summary = r3.json()["summary"]
                     st.rerun()
                 except requests.RequestException as exc:
                     st.error(f"Summary failed: {exc}")
 
     st.divider()
-    st.caption(f"Session: `{st.session_state.session_id}` · API: `{API_BASE}`")
+    st.caption(f"Session: `{st.session_state.session_id}`")

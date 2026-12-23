@@ -1,6 +1,6 @@
-﻿.env
+.env
 venv/
 __pycache__/
 *.pyc
 data/course_index/
-.streamlit/
+.streamlit/secrets.toml

@@ -1,113 +1,68 @@
 # AI Career Copilot
 
-Built for the **SkillUp × IBM SkillsBuild** hackathon — Student AI Track: AI Career Copilot.
+[![tests](https://github.com/HarshitJoshi-KGP/ai-career-copilot/actions/workflows/tests.yml/badge.svg)](https://github.com/HarshitJoshi-KGP/ai-career-copilot/actions/workflows/tests.yml)
 
-Analyzes a student's resume + GitHub activity, identifies skill gaps against a
-target role, recommends matching IBM SkillsBuild courses via RAG, and runs a
-scored mock interview with a final summary.
+Upload a resume and name a target role. The app finds the skill gaps, recommends IBM SkillsBuild courses
+to close them, and runs a scored mock interview. Built for the SkillUp × IBM SkillsBuild hackathon.
 
-## What's new in this version
-
-- **Structured LLM outputs** (Pydantic) — no fragile regex JSON parsing
-- **Richer GitHub signals** — languages, topics, recent repos
-- **Expanded SkillsBuild catalog** (22 courses) with difficulty + duration
-- **Better RAG** — role-aware queries, up to 2 courses per gap, auto-rebuild index when catalog changes
-- **Resume rewrite tips** generated alongside the skill profile
-- **Mock interview summary** — average score, top strengths/improvements, overall advice
-- **Graceful error handling** and clearer user-facing messages
-- **Polished Streamlit UI** — readiness score, gaps, tips, courses, and a cleaner interview loop
-- **Free stack by default** — Groq LLM + local HuggingFace embeddings (no paid API required)
-
-## Architecture
+## How it works
 
 ```
-Streamlit UI  →  FastAPI gateway  →  LangGraph orchestrator
-                                      ├─ Resume analyzer (LLM + GitHub API)
-                                      ├─ Course RAG (FAISS + LLM rationale)
-                                      └─ Interview agent (LLM, turn-based + summary)
-                                      ↕
-                                Vector DB (FAISS)      LLM (Groq / swappable to watsonx)
-                                course embeddings
+resume + GitHub profile → skill profile and gaps → matching courses → mock interview → summary
+        (LLM)                  (LangGraph)          (FAISS search)        (LLM)
 ```
 
-| File | Role |
-|------|------|
-| `app/graph.py` | LangGraph: resume analysis → course recommendations |
-| `app/agents/` | Independently testable agents |
-| `app/prompts.py` | All prompt templates in one place |
-| `app/vector_store.py` | Build/load FAISS index over the course catalog |
-| `app/main.py` | FastAPI endpoints |
-| `frontend/streamlit_app.py` | Demo UI |
-
-## Setup
-
-```bash
-cd ai-career-copilot
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-cp .env.example .env
-# Edit .env and set GROQ_API_KEY (free, no card):
-# https://console.groq.com/keys
-```
-
-Embeddings run locally via `sentence-transformers` — no key needed.
-First run downloads a small (~90 MB) model and caches it.
-
-Build the course vector index (also happens automatically on first analysis):
-
-```bash
-python -m app.vector_store
-```
+* **Resume analysis** (`app/agents/resume_analyzer.py`): combines the resume with the languages and topics
+  of your public GitHub repositories. Replies follow a fixed schema (Pydantic).
+* **Course matching** (`app/agents/course_rag.py`): searches 22 courses by meaning, up to two for each gap.
+* **Mock interview** (`app/agents/interview_agent.py`): asks questions based on the gaps, scores each
+  answer out of 10, then sums up strengths and what to improve.
 
 ## Run
 
-**Terminal 1 — backend**
+Use Python 3.11. Get a free key at [console.groq.com](https://console.groq.com/keys).
 
 ```bash
-uvicorn app.main:app --reload --port 8000
-```
-
-**Terminal 2 — frontend**
-
-```bash
+pip install -r requirements.txt
+cp .env.example .env                          # set GROQ_API_KEY
 streamlit run frontend/streamlit_app.py
 ```
 
-Open the Streamlit URL → upload a resume (PDF or .txt) → enter a target role
-(e.g. `AI/ML Engineer`) and optional GitHub username → **Analyze**.
+That is all: the app runs the API inside its own process. The first analysis downloads a 90 MB embedding
+model. To run the API separately:
 
-Optional: point the UI at a different backend with `API_BASE=http://... streamlit run ...`.
+```bash
+uvicorn app.main:app --port 8000              # docs at http://127.0.0.1:8000/docs
+API_BASE=http://localhost:8000 streamlit run frontend/streamlit_app.py
+```
 
-## Swapping in IBM watsonx / IBM Bob
+To host it on Streamlit Community Cloud, set the main file to `frontend/streamlit_app.py`, choose Python
+3.11 under Advanced settings, and add `GROQ_API_KEY` under Secrets.
 
-The project reads the LLM through a single factory, `get_llm()` in `app/config.py`.
-Replace the `ChatGroq` instance with `langchain_ibm.WatsonxLLM` (see the docstring)
-and every agent picks it up — no other code changes needed.
+| Endpoint | What it does |
+|---|---|
+| `POST /analyze-resume` | Skill profile and course recommendations |
+| `POST /interview/{id}/next-question` | Next question |
+| `POST /interview/{id}/answer` | Score an answer |
+| `POST /interview/{id}/summary` | End the interview |
+| `GET /session/{id}` | Current state |
 
-## API reference
+The model is chosen in one place, `get_llm()` in `app/config.py`. Its docstring shows how to use IBM
+watsonx instead of Groq.
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/analyze-resume` | POST | Resume + target role + GitHub → skill profile + course recs |
-| `/session/{id}` | GET | Current session state |
-| `/interview/{id}/next-question` | POST | Next mock interview question |
-| `/interview/{id}/answer` | POST | Submit answer → scored feedback |
-| `/interview/{id}/summary` | POST | End interview → overall summary |
-| `/health` | GET | Liveness check |
+## Test
 
-## Design notes for judges
+```bash
+pip install -r requirements-dev.txt
+python -m pytest                              # offline, no key needed
+```
 
-1. **Single LLM factory** — easy to swap Groq → watsonx / local models.
-2. **Structured outputs** — reliable Pydantic parsing instead of brittle regex.
-3. **RAG over real SkillsBuild-style catalog** with difficulty/duration metadata.
-4. **End-to-end student journey** — gaps → courses → practice interview → summary.
-5. **Free to run** for demos (Groq free tier + local embeddings).
+## Limitations
 
-## Extending further
+* The readiness score and interview scores are an LLM's opinion. They have not been compared with a
+  recruiter's.
+* The course list is a fixed file, so courses may have changed since.
+* Sessions are kept in memory and lost on restart.
+* Resumes are sent to Groq for analysis.
 
-- Persist sessions in Redis instead of the in-memory dict.
-- Snapshot readiness scores over time and chart progress.
-- Add a dedicated resume-rewriter node in the LangGraph.
-- Support job-description upload for targeted matching.
+[How IBM Bob was used](IBM_BOB_USAGE.md) during development.

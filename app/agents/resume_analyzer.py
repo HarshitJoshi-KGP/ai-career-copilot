@@ -2,6 +2,7 @@ import logging
 from typing import Any
 
 import requests
+from groq import APIError
 from langchain_core.messages import HumanMessage
 
 from app.config import get_llm, get_settings
@@ -103,6 +104,9 @@ def analyze_resume(
             profile = result
         else:
             profile = SkillProfile.model_validate(result)
+    except APIError:
+        # Bad key, rate limit or retired model: report that, instead of blaming the resume.
+        raise
     except Exception as exc:
         logger.exception("LLM resume analysis failed: %s", exc)
         profile = SkillProfile(
